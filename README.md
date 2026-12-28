@@ -7,9 +7,6 @@ Correctly resolving those conflicts is the point.
 
 **[Watch the Loom Video Walkthrough](https://www.loom.com/share/28e502fe030947f48cd20cb9ace61aeb) | [Live Application](https://parcelpilot-keed.onrender.com/)**
 
-> **Status:** scaffolding + data extraction/analysis phase. No application
-> code yet. See `CLAUDE.md` for the rules and `docs/` for the analysis.
-
 ## Layout
 
 ```
@@ -17,8 +14,14 @@ data/raw/         source PDFs + workbook (not regenerable)
 data/extracted/   extracted text/CSV (regenerable via scripts/extract.py)
 docs/             DATA_SCHEMA.md, SOURCE_MAP.md, DECISIONS.md
 scripts/          extract.py
-src/              application code (later)
-evals/            evaluation suite (later)
+src/agent/        tool-calling loop, tools, and proposals awaiting confirmation
+src/api/          FastAPI app and mocked auth
+src/data/         SQLite ingest and account-scoped repository
+src/domain/       policy precedence and deterministic calculators
+src/llm/          Groq/Gemini client
+src/ops/          ops board signals
+src/retrieval/    hybrid BM25 + embedding search
+frontend/         React chat console
 tests/            pytest suite
 ```
 
@@ -36,7 +39,7 @@ cp .env.example .env          # then fill in GROQ_API_KEY
 ```bash
 python scripts/extract.py        # PDFs/XLSX -> data/extracted/
 python -m src.data.db            # extracted CSVs -> data/parcelpilot.sqlite
-python -m pytest -q              # 41 tests: calculators, precedence, access control, retrieval, API
+python -m pytest                 # builds the two steps above itself if they were skipped
 uvicorn src.api.app:app --reload # serve the API on http://127.0.0.1:8000
 ```
 
@@ -79,13 +82,8 @@ data + SQLite + embedding model, and serves everything. Deploy to Render/Railway
 
 ## Key docs
 
-- `CLAUDE.md` — architectural rules · `docs/SOURCE_MAP.md` — conflict register
-- `docs/DATA_SCHEMA.md` · `docs/ARCHITECTURE_NOTE.md` · `docs/PRODUCT_NOTE.md`
-- `docs/DECISIONS.md` — decision log · `docs/AI_TOOL_USAGE.md`
-
-## Key docs
-
 - `CLAUDE.md` — the non-negotiable architectural rules.
 - `docs/SOURCE_MAP.md` — source inventory, authority ranking, conflict register.
 - `docs/DATA_SCHEMA.md` — workbook schema, join graph, data-quality notes.
 - `docs/DECISIONS.md` — append-only decision log.
+- `docs/ARCHITECTURE_NOTE.md`, `docs/PRODUCT_NOTE.md`, `docs/AI_TOOL_USAGE.md`
